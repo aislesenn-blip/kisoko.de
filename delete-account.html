@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delete Account &amp; Data | Kisoko</title>
+  <meta name="description" content="Request permanent deletion of your Kisoko account and associated personal data inside the app or online.">
+  <link rel="canonical" href="https://kisoko.de/delete-account.html">
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=3">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo">
+        <img src="assets/icons/logo.png" alt="Kisoko" class="brand-icon">
+        <span>KISOKO</span>
+      </a>
+      <nav class="desktop-nav">
+        <a href="index.html">Home</a>
+        <a href="privacy.html">Privacy &amp; Impressum</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="legal-main">
+    <div class="container">
+      <div class="legal-wrap">
+        <p class="section-kicker">DATA CONTROL</p>
+        <h1>Delete your Kisoko account &amp; data.</h1>
+        <p class="legal-date">Permanent deletion is available immediately inside the app or online below.</p>
+
+        <div class="legal-box">
+          <h2>Option 1: Delete Instantly Inside the App (Fastest)</h2>
+          <ol>
+            <li>Open the <strong>Kisoko</strong> app and sign in.</li>
+            <li>Go to <strong>Account</strong> &rarr; <strong>Delete account</strong>.</li>
+            <li>Confirm deletion. Your account, listings, and chats are permanently removed immediately.</li>
+          </ol>
+        </div>
+
+        <div class="waitlist-form-wrap" style="margin-bottom:36px;">
+          <h2 style="margin-top:0;">Option 2: Request Deletion Online</h2>
+          <p style="margin-bottom:24px;">
+            If you no longer have access to the app, submit your registered email address below. We will contact you to verify ownership and permanently delete your account from Supabase within <strong>30 days</strong>.
+          </p>
+
+          <form id="deleteForm" class="waitlist-form">
+            <div class="form-group">
+              <label for="email">Registered Kisoko email address <span class="req">*</span></label>
+              <input id="email" name="email" type="email" required placeholder="name@example.com" autocomplete="email">
+            </div>
+
+            <div class="form-group">
+              <label for="reason">Optional note <span class="opt">(optional)</span></label>
+              <textarea id="reason" name="reason" rows="3" placeholder="Any extra details to help us verify your account..."></textarea>
+            </div>
+
+            <div id="formFeedback" class="form-feedback" role="status" aria-live="polite"></div>
+
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+              <button type="submit" id="submitBtn" class="btn btn-primary btn-sm">Submit deletion request</button>
+              <a class="btn btn-outline btn-sm" href="mailto:makunguernest00@gmail.com?subject=Account%20Deletion%20Request%20-%20Kisoko&body=Hello%20Ernest%2C%0A%0APlease%20permanently%20delete%20my%20Kisoko%20account%20registered%20with%20this%20email%20address.%0A%0AThank%20you.">Email directly</a>
+            </div>
+          </form>
+        </div>
+
+        <h2>What Data Is Deleted?</h2>
+        <ul>
+          <li>Your authentication account and registered email address</li>
+          <li>All active and archived listings and uploaded listing photos</li>
+          <li>Your chat conversations, messages, and blocked-user records</li>
+          <li>Your push notification device token</li>
+        </ul>
+        <p style="margin-top:12px;">
+          Anonymized safety or abuse reports needed to protect other users or comply with legal obligations may be retained without an active account.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top:0;">
+      <p>&copy; 2026 Kisoko. Ernest Michael Makungu &middot; Rheinstra&szlig;e 16, Langen (Hessen), Germany.</p>
+      <p><a href="index.html">Home</a> &middot; <a href="privacy.html">Privacy &amp; Impressum</a></p>
+    </div>
+  </footer>
+
+  <script>
+    const SUPABASE_URL = 'https://jhzfpiktplwbsccqxihm.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_-yeRJnU-QrZjCKg2gw6Ptg_n0i_wBoe';
+
+    const form = document.getElementById('deleteForm');
+    const btn = document.getElementById('submitBtn');
+    const feedback = document.getElementById('formFeedback');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const reason = document.getElementById('reason').value.trim();
+      if (!email) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+      feedback.textContent = '';
+      feedback.className = 'form-feedback';
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/account_deletion_requests`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: SUPABASE_KEY,
+            Prefer: 'return=minimal',
+          },
+          body: JSON.stringify({ email, reason }),
+        });
+
+        if (res.ok) {
+          form.reset();
+          feedback.textContent = 'Request received. We will email you to verify ownership and complete deletion within 30 days.';
+          feedback.classList.add('is-ok');
+        } else {
+          throw new Error('Request failed');
+        }
+      } catch (_) {
+        feedback.textContent = 'Could not submit online right now. Please click "Email directly" or write to makunguernest00@gmail.com.';
+        feedback.classList.add('is-error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit deletion request';
+      }
+    });
+  </script>
+</body>
+</html>
